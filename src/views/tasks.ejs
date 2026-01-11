@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <%- include("partials/head", { title: "Mine opgaver" }) %>
+</head>
+<body>
+  <%- include("partials/nav", { title: "Mine opgaver" }) %>
+
+  <div class="row">
+    <div class="card">
+      <h3>Opret opgave</h3>
+      <form method="POST" action="/tasks">
+        <label>Titel</label>
+        <input name="title" required />
+
+        <label>Beskrivelse</label>
+        <textarea name="description" rows="4"></textarea>
+
+        <button type="submit">Opret</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Status forklaring</h3>
+      <p><b>todo</b> = ikke startet</p>
+      <p><b>doing</b> = i gang</p>
+      <p><b>done</b> = færdig</p>
+    </div>
+  </div>
+
+  <h3>Opgaveliste</h3>
+
+  <% if (!tasks || tasks.length === 0) { %>
+    <p>Du har ingen opgaver endnu.</p>
+  <% } %>
+
+  <% (tasks || []).forEach(t => { %>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; gap:12px;">
+        <div style="flex:1;">
+          <h4 style="margin:0 0 6px;"><%= t.title %></h4>
+          <div style="margin-bottom:10px;"><%= t.description || "" %></div>
+          <small>Status: <b><%= t.status %></b></small>
+        </div>
+
+        <div style="width:240px;">
+          <form method="POST" action="/tasks/<%= t.id %>/status">
+            <label>Opdater status</label>
+            <select name="status">
+              <option value="todo" <%= t.status === "todo" ? "selected" : "" %>>todo</option>
+              <option value="doing" <%= t.status === "doing" ? "selected" : "" %>>doing</option>
+              <option value="done" <%= t.status === "done" ? "selected" : "" %>>done</option>
+            </select>
+            <button type="submit">Gem</button>
+          </form>
+
+          <form method="POST" action="/tasks/<%= t.id %>/delete" style="margin-top:10px;">
+            <button type="submit">Slet</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+
+</body>
+</html>
